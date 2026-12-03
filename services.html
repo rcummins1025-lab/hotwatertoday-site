@@ -116,7 +116,7 @@
       <p>Tell us what’s going on and where you are. We’ll call you back.</p>
       <p>Rather talk now? <a href="tel:+17812043247">(781) 204-3247</a></p>
     </div>
-    <form class="lead-form" id="lead-form" action="https://formsubmit.co/rcummins1025@gmail.com" method="POST">
+    <form class="lead-form" id="lead-form" action="https://formsubmit.co/rcummins1025@gmail.com" method="POST" data-endpoint="/api/request" data-formsubmit="https://formsubmit.co/rcummins1025@gmail.com">
       <input type="hidden" name="_subject" value="New Hot Water Today lead">
       <input type="hidden" name="_cc" value="info@hotwatertodaycorp.com">
       <input type="hidden" name="_template" value="table">
@@ -253,6 +253,9 @@
         <div class="field">
           <label for="lead-note">Anything else? <small>(optional)</small></label>
           <textarea id="lead-note" name="Note" placeholder="Age of the heater, where it is, what you’re seeing"></textarea>
+        </div>
+        <div class="consent">
+          <label for="lead-consent"><input id="lead-consent" name="consent" type="checkbox" value="yes" required> <span>I agree to be contacted by Hot Water Today about this request by phone, text, or email. Message and data rates may apply.</span></label>
         </div>
         <p class="field-err" id="lead-err" aria-live="polite"></p>
         <div class="lead-actions">

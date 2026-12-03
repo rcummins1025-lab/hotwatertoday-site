@@ -27,6 +27,20 @@ FORM_CC = "info@hotwatertodaycorp.com"
 # GitHub Pages address until the domain points here, then switch to SITE_URL.
 NEXT_URL = "https://www.hotwatertodaycorp.com/thanks.html"
 
+# Command Center (Service Momentum). The form posts to LEAD_ENDPOINT, a Cloudflare
+# Pages Function (functions/api/request.js) that holds Kyle's own form key.
+# GitHub Pages has no functions, so on GitHub Pages that address does not exist
+# and the page falls back to FormSubmit below. That is on purpose: nothing changes
+# for visitors until the site is hosted on Cloudflare Pages and the key is set.
+LEAD_ENDPOINT = "/api/request"
+# Keep FormSubmit as the backup if the Command Center can't take a lead. Set to
+# False at cutover (Ryan's OK) so leads stop going to the personal Gmail.
+FORMSUBMIT_FALLBACK = True
+# Consent line. MUST match, word for word, the consent_copy row for version
+# CONSENT_VERSION in the Command Center (db/051_hot_water_today_consent.sql) and
+# CONSENT_VERSION in functions/api/request.js. Never pre-ticked.
+CONSENT_TEXT = "I agree to be contacted by Hot Water Today about this request by phone, text, or email. Message and data rates may apply."
+
 # License the work is performed under. Leave LICENSE_NO "" to hide the footer line.
 LICENSE_NO = "1310028144"
 LICENSE_HOLDER = "Ray Cadotte Plumbing &amp; Heating"
@@ -178,6 +192,17 @@ def quote_section():
     soon = [("Today, it's urgent", "Today. It’s urgent"), ("This week", "This week"),
             ("Just getting a quote", "Just getting a quote")]
     towns = "\n".join(f"            <option>{t}</option>" for t in TOWNS)
+    formsubmit_url = f"https://formsubmit.co/{FORM_TO}" if FORMSUBMIT_FALLBACK else ""
+    # With the fallback on, a visitor without JavaScript still posts to FormSubmit
+    # exactly as before. With it off, the form posts to the Command Center only.
+    form_action = formsubmit_url or LEAD_ENDPOINT
+    formsubmit_hidden = (
+        f'''      <input type="hidden" name="_subject" value="{escape(FORM_SUBJECT)}">
+      <input type="hidden" name="_cc" value="{escape(FORM_CC)}">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="{NEXT_URL}">
+''' if FORMSUBMIT_FALLBACK else "")
     return f"""<section class="section mist" id="quote" aria-labelledby="quote-h">
   <div class="wrap quote-grid">
     <div class="quote-intro">
@@ -186,13 +211,8 @@ def quote_section():
       <p>Tell us what’s going on and where you are. We’ll call you back.</p>
       <p>Rather talk now? <a href="tel:{PHONE_TEL}">{PHONE}</a></p>
     </div>
-    <form class="lead-form" id="lead-form" action="https://formsubmit.co/{FORM_TO}" method="POST">
-      <input type="hidden" name="_subject" value="{escape(FORM_SUBJECT)}">
-      <input type="hidden" name="_cc" value="{escape(FORM_CC)}">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_next" value="{NEXT_URL}">
-      <div class="hp" aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
+    <form class="lead-form" id="lead-form" action="{form_action}" method="POST" data-endpoint="{LEAD_ENDPOINT}" data-formsubmit="{formsubmit_url}">
+{formsubmit_hidden}      <div class="hp" aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
       <div class="lead-progress" aria-hidden="true"><span class="lead-bar"><span></span></span><span class="lead-count">Step 1 of 8</span></div>
       <fieldset class="step">
         <legend>What’s going on?</legend>
@@ -272,6 +292,9 @@ def quote_section():
         <div class="field">
           <label for="lead-note">Anything else? <small>(optional)</small></label>
           <textarea id="lead-note" name="Note" placeholder="Age of the heater, where it is, what you’re seeing"></textarea>
+        </div>
+        <div class="consent">
+          <label for="lead-consent"><input id="lead-consent" name="consent" type="checkbox" value="yes" required> <span>{escape(CONSENT_TEXT)}</span></label>
         </div>
         <p class="field-err" id="lead-err" aria-live="polite"></p>
         <div class="lead-actions">
