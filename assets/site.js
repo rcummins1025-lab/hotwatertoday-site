@@ -1,5 +1,8 @@
 // Tap-through lead form. Without JavaScript every step shows at once and the
-// form posts straight to FormSubmit, which redirects to thanks.html (_next).
+// form posts straight to its action (FormSubmit while the backup is on, which
+// redirects to thanks.html via _next; otherwise the Command Center function).
+// With JavaScript the lead goes to the Command Center (data-endpoint) first and
+// to FormSubmit (data-formsubmit, if present) only when that fails.
 (function () {
   var form = document.getElementById('lead-form');
   if (!form) return;
@@ -202,6 +205,7 @@
 
     var name = form.querySelector('#lead-name');
     var phone = form.querySelector('#lead-phone');
+    var consent = form.querySelector('#lead-consent');
     var firstBad = null;
     [name, phone].forEach(function (el) {
       var bad = !el.value.trim() || (el === phone && el.value.replace(/\D/g, '').length < 10);
@@ -213,6 +217,11 @@
       name.setAttribute('aria-describedby', 'lead-err');
       phone.setAttribute('aria-describedby', 'lead-err');
       firstBad.focus();
+      return;
+    }
+    if (consent && !consent.checked) {
+      fieldError(leadErr, 'Please tick the box so we can call you back.');
+      consent.focus();
       return;
     }
     leadErr.textContent = '';
@@ -238,28 +247,62 @@
       'Phone': phone.value.trim(),
       'Note': form.querySelector('#lead-note').value.trim()
     });
+    // Sent to the Command Center: the answers plus the consent tick, nothing else.
+    var leadData = Object.assign({}, data, { consent: 'yes' });
+    // FormSubmit (backup): the answers plus its own settings, as before.
+    var mailData = Object.assign({}, data, { 'Consent': 'Ticked: ' + (consent ? consent.parentNode.textContent.trim() : '') });
     form.querySelectorAll('input[type="hidden"]').forEach(function (h) {
-      if (h.name !== '_next') data[h.name] = h.value;
+      if (h.name !== '_next') mailData[h.name] = h.value;
     });
 
     var thanks = new URL('thanks.html', window.location.href).href;
-    if (window.HWT_PREVIEW) { window.HWT_PREVIEW(data); return; }
+    if (window.HWT_PREVIEW) { window.HWT_PREVIEW(leadData); return; }
 
     send.disabled = true;
     send.textContent = 'Sending…';
     status.className = 'lead-status';
     status.textContent = '';
 
-    fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(data)
-    })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
-      .then(function (res) {
-        if (!res.ok || String(res.body.success) !== 'true') throw new Error(res.body.message || 'Send failed');
-        window.location.href = thanks;
+    var endpoint = form.getAttribute('data-endpoint');
+    var formsubmit = form.getAttribute('data-formsubmit');
+    var thanksUrl = thanks;
+
+    function sendToCommandCenter() {
+      var body = new URLSearchParams();
+      Object.keys(leadData).forEach(function (k) { body.append(k, leadData[k]); });
+      return fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: body
+      }).then(function (r) {
+        if (!r.ok) throw new Error('command center ' + r.status);
+      });
+    }
+
+    function sendToFormSubmit() {
+      return fetch(formsubmit.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(mailData)
       })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+        .then(function (res) {
+          if (!res.ok || String(res.body.success) !== 'true') throw new Error(res.body.message || 'Send failed');
+        });
+    }
+
+    // Command Center first. If it can't take the lead (no function on this host,
+    // app down, anything), use FormSubmit when it is switched on, so the lead is
+    // never lost. Only one of the two ever delivers a given lead.
+    var attempt = endpoint
+      ? sendToCommandCenter().catch(function (err) {
+          if (!formsubmit) throw err;
+          return sendToFormSubmit();
+        })
+      : sendToFormSubmit();
+
+    attempt
+      .then(function () { window.location.href = thanksUrl; })
       .catch(function () {
         send.disabled = false;
         send.textContent = 'Send request';

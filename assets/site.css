@@ -309,3 +309,8 @@ a.proof-item:hover strong { text-decoration: underline; text-decoration-thicknes
 }
 .svc-body { display: grid; gap: 18px; }
 .lead-form:not(.js) .next, .lead-form:not(.js) .back { display: none; }
+
+/* Consent tick on the last step (never pre-ticked). */
+.consent { margin: 4px 0 8px; }
+.consent label { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; line-height: 1.4; color: var(--ink); cursor: pointer; }
+.consent input { flex: 0 0 auto; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--red, #C30405); }
