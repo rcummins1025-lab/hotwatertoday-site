@@ -1,0 +1,13 @@
+# GitHub Pages builds this repository through Jekyll (the old .nojekyll file is
+# gone, so this file is read). The HTML pages have no front matter, so Jekyll
+# copies them exactly as they are. These paths are notes and tools for people
+# editing the site; none belongs on the public website.
+# Files and folders starting with "." (like .claude) are skipped by Jekyll too.
+exclude:
+  - .claude
+  - README.md
+  - DESIGN.md
+  - PRODUCT.md
+  - STATUS.md
+  - build.py
+  - tools
