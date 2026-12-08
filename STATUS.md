@@ -24,6 +24,8 @@ Last updated: 2026-12-08 (Impeccable design setup PR opened; NOT merged)
   skill was copied from the same GitHub release. Same files.
 - Design review was from the code only (no browser here), so a few findings
   may be false alarms.
+- PR #5 also adds a `STATUS.md`; whichever merges second needs a small hand
+  merge of that file.
 
 ## Current state of the site
 - Static site for Hot Water Today (Kyle Cadotte) on GitHub Pages. Pages are
