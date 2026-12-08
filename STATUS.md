@@ -20,6 +20,8 @@ Last updated: 2026-12-08 (Impeccable design setup PR opened; NOT merged)
 - Check the guessed lines in `PRODUCT.md` with Kyle.
 
 ### Risks
+- The site serves every file in the repo, so these notes (and maybe `.claude/`)
+  can be opened at the site's address, like README.md already can. Nothing secret.
 - Official installer could not run here (its download site is blocked); the
   skill was copied from the same GitHub release. Same files.
 - Design review was from the code only (no browser here), so a few findings
