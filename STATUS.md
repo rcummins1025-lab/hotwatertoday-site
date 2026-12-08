@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-08 (Impeccable design setup PR opened; NOT merged)
+Last updated: 2026-12-08 (notes hidden from the public site; NOT merged)
 
 ## Latest task: Impeccable design skill + design notes (branch `claude/impeccable-setup`)
 
@@ -11,17 +11,26 @@ Last updated: 2026-12-08 (Impeccable design setup PR opened; NOT merged)
   Guessed lines are marked.
 - Added this `STATUS.md` (the repo had none).
 - No page, style, form, form key, tracking or DNS changes. No fixes applied.
+- Dec 8 (Ryan held the merge): the live site served every repo file as-is
+  (`.nojekyll`), so README.md was already public and these notes would be too.
+  Removed `.nojekyll` and added `_config.yml` so GitHub Pages builds with Jekyll
+  and skips `.claude`, `README.md`, `DESIGN.md`, `PRODUCT.md`, `STATUS.md`,
+  `build.py` and `tools/`. The 3 HTML pages have no front matter, so they are
+  copied unchanged.
 
 ### Merged or not
-- NOT merged. Marked "ready for Service review". Waiting on Ryan's OK.
+- NOT merged. Service tested the first version: PASS. Ryan holds the merge until
+  the notes are shown to be unreachable.
 
 ### What's left
 - Ryan picks which design findings to fix (list in the PR description).
 - Check the guessed lines in `PRODUCT.md` with Kyle.
 
 ### Risks
-- The site serves every file in the repo, so these notes (and maybe `.claude/`)
-  can be opened at the site's address, like README.md already can. Nothing secret.
+- Proof needs a real Pages build: a Jekyll build could not run on this computer,
+  so the check is after merge (those 7 paths must 404, the 3 pages must load).
+  If anything is wrong, putting back `.nojekyll` undoes it.
+- Until this merges, README.md, build.py and tools/ stay public on the live site.
 - Official installer could not run here (its download site is blocked); the
   skill was copied from the same GitHub release. Same files.
 - Design review was from the code only (no browser here), so a few findings
