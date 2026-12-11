@@ -1,5 +1,9 @@
 # STATUS
 
+## Read first: sm-brain
+
+Read first: github.com/rcummins1025-lab/sm-brain. Start at AGENTS.md. Business rules, brand, roles and approvals live there. For this repo's client, read clients/hot-water-today/. If something here disagrees with sm-brain, sm-brain wins. Update facts there by PR.
+
 Last updated: 2026-12-08 (notes hidden from the public site; NOT merged)
 
 ## Latest task: Impeccable design skill + design notes (branch `claude/impeccable-setup`)
